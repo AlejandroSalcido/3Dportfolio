@@ -1,40 +1,58 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   OrbitControls,
   ContactShadows,
-  MeshDistortMaterial,
+  Environment,
+  Stars,
 } from "@react-three/drei";
 import { Mesh } from "three";
 
 export const Experience = () => {
   const meshRef = useRef<Mesh>(null!);
-  const [hovered, setHover] = useState(false);
 
   // Esta función hace que el cubo rote automáticamente cada frame
   useFrame((state, delta) => {
+    // 🛡️ Si el cubo aún no existe, no hagas nada
+    if (!meshRef.current) return;
+
+    // Rotación
     meshRef.current.rotation.x += delta * 0.5;
     meshRef.current.rotation.y += delta * 0.2;
+
+    // Escala (Respiración)
+    const scale = 1 + Math.sin(state.clock.elapsedTime) * 0.1;
+    meshRef.current.scale.set(scale, scale, scale);
   });
 
   return (
     <>
+      <Stars
+        radius={100}
+        depth={50}
+        count={5000}
+        factor={4}
+        saturation={0}
+        fade
+        speed={1}
+      />
       <OrbitControls makeDefault />
 
-      <ambientLight intensity={0.7} />
-      <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} />
+      <Environment preset="sunset" />
+
+      <ambientLight intensity={1.5} />
+      <spotLight
+        intensity={10}
+        position={[10, 10, 10]}
+        angle={0.15}
+        penumbra={1}
+      />
       <pointLight position={[-10, -10, -10]} />
 
-      <mesh
-        ref={meshRef}
-        onPointerOver={() => setHover(true)}
-        onPointerOut={() => setHover(false)}
-        scale={hovered ? 1.2 : 1} // Crece un poco al pasar el mouse
-      >
+      <mesh ref={meshRef}>
         <boxGeometry args={[1, 1, 1]} />
-        {/* Cambiamos el color según si el mouse está encima o no */}
-        <meshStandardMaterial color={hovered ? "#ff3366" : "royalblue"} />
+        <meshStandardMaterial color="#D4AF37" metalness={1} roughness={0.1} />
       </mesh>
 
       {/* Una sombra para que se vea más profesional */}
