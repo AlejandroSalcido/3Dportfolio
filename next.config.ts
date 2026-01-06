@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  reactCompiler: true,
+  /* No necesitas el bloque experimental por ahora */
 };
 
 export default nextConfig;
